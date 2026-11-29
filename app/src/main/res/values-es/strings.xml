@@ -1517,6 +1517,11 @@
     <string name="settings_video_nr_yuv_description">El procesamiento de la aplicación usa la reducción de ruido Rápida al seleccionar Alta calidad.</string>
     <string name="settings_oppo_super_stabilization_yuv_disabled">Ultra Steady está disponible con el procesamiento del sistema. Cambia a ese modo para usarlo.</string>
     <string name="frequent_filters">Frecuentes</string>
+    <string name="ndi_enabled">NDI activado</string>
+    <string name="ndi_disabled">NDI desactivado</string>
+    <string name="ndi_transmission_resolution">Resolución de transmisión</string>
+    <string name="ndi_resolution_360p">360p (Ancho de banda reducido)</string>
+    <string name="ndi_resolution_540p">540p</string>
     <string name="camera_looks_more">Más</string>
     <string name="camera_looks_collapse">Contraer</string>
 </resources>

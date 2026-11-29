@@ -123,6 +123,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
+import com.hinnka.mycamera.ndi.NdiSender
 import java.io.File
 import kotlin.math.*
 import com.hinnka.mycamera.ui.icons.AppIcons
@@ -351,6 +355,9 @@ fun CameraScreen(
     // Retain the exact instance and open only after initialization has completed.
     var previewSurfaceTexture by remember { mutableStateOf<SurfaceTexture?>(null) }
     var previewSurfaceView by remember { mutableStateOf<CameraGLSurfaceView?>(null) }
+    // NDI: emisión del preview de la cámara a la red.
+    var ndiEnabled by remember { mutableStateOf(false) }
+    var ndiResolutionIndex by remember { mutableStateOf(0) }
     var isCameraPrepared by remember { mutableStateOf(false) }
 
     LaunchedEffect(isCameraInitialized) {
@@ -365,6 +372,24 @@ fun CameraScreen(
         val surfaceTexture = previewSurfaceTexture ?: return@LaunchedEffect
         if (!isCameraInitialized || !isCameraPrepared) return@LaunchedEffect
         viewModel.openCamera(surfaceTexture)
+    }
+
+    // 360p usa el borde largo de 640 px; 540p el de 960 px.
+    val ndiMaxLongEdge = if (ndiResolutionIndex == 0) 640 else 960
+    LaunchedEffect(ndiEnabled, ndiMaxLongEdge, previewSurfaceView) {
+        val surfaceView = previewSurfaceView
+        if (!ndiEnabled || surfaceView == null) {
+            NdiSender.stop()
+            return@LaunchedEffect
+        }
+        while (true) {
+            val frame = withTimeoutOrNull(2000L) { surfaceView.awaitNdiFrame(ndiMaxLongEdge) }
+            if (frame != null) NdiSender.sendFrame(frame)
+            delay(33L)
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { NdiSender.stop() }
     }
 
     // UI State
@@ -1007,6 +1032,12 @@ fun CameraScreen(
 
         val topBar = @Composable {
             val targetLensType = if (state.currentLensType == LensType.FRONT) LensType.BACK_MAIN else LensType.FRONT
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = topSafePadding)
+                    .offset(y = topBarOffset)
+            ) {
             CameraTopBar(
                 captureMode = state.captureMode,
                 isRecording = state.videoRecordingState.isRecording,
@@ -1038,9 +1069,14 @@ fun CameraScreen(
                     activePanel = if (activePanel == ActivePanel.SETTINGS) ActivePanel.NONE else ActivePanel.SETTINGS
                 },
                 modifier = Modifier
-                    .padding(top = topSafePadding)
-                    .offset(y = topBarOffset)
             )
+            NdiControlsRow(
+                ndiEnabled = ndiEnabled,
+                resolutionLabel = if (ndiResolutionIndex == 0) "360p" else "540p",
+                onToggle = { ndiEnabled = !ndiEnabled },
+                onResolutionClick = { ndiResolutionIndex = 1 - ndiResolutionIndex }
+            )
+            }
         }
 
         val zoomBar = @Composable {
@@ -3029,3 +3065,11 @@ private fun Context.findActivity(): Activity? {
     }
     return null
 }
+
+/** Captura un cuadro del preview; el callback llega en el hilo principal. */
+private suspend fun CameraGLSurfaceView.awaitNdiFrame(maxLongEdge: Int): Bitmap? =
+    suspendCancellableCoroutine { continuation ->
+        capturePreviewFrame(maxLongEdge) { bitmap ->
+            if (continuation.isActive) continuation.resume(bitmap)
+        }
+    }

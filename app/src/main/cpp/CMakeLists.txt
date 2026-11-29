@@ -176,6 +176,15 @@ include_directories(${ULTRAHDR_SOURCE_DIR})
 include_directories(${ADOBE_DNG_SOURCE_DIR})
 include_directories(${ADOBE_XMP_STUB_DIR})
 include_directories(${MGC_EIS_RECONSTRUCTION_DIR})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/ndi-sdk/include)
+
+# Runtime del SDK de NDI para Android, empaquetado en jniLibs (arm64-v8a).
+add_library(ndi SHARED IMPORTED)
+set_target_properties(
+    ndi
+    PROPERTIES IMPORTED_LOCATION
+        "${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libndi.so"
+)
 
 # 启用 OpenMP
 find_package(OpenMP REQUIRED)
@@ -251,6 +260,7 @@ add_library(my-native-lib SHARED
     ${FOTUFILM_CORE_SOURCES}
     fotufilm/fotufilm_jni.cpp
     native_runtime.cpp
+    ndi_send_jni.cpp
     native-lib.cpp
     sony_lens_correction.cpp
     spektrafilm/spectral_data.cpp
@@ -376,6 +386,7 @@ target_compile_options(my-native-lib PRIVATE -O3 -ffast-math -w ${OpenMP_CXX_FLA
 
 target_link_libraries(
     my-native-lib
+    ndi
     turbojpeg-static
     ultrahdr-static
     OpenMP::OpenMP_CXX

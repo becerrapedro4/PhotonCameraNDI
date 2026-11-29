@@ -55,3 +55,15 @@ Except for third-party components, models, fonts, LUTs, and other assets that ca
 ## Contact
 
 Telegram: https://t.me/photoncameraapp
+
+## NDI output (fork)
+
+This fork adds an **NDI output** toggle to the camera screen, plus a
+transmission resolution selector (360p / 540p). The frame already rendered by
+the preview is read back and sent with `NDIlib_send_send_video_async_v2`, so the
+NDI stream matches what the preview shows and the camera pipeline is untouched.
+
+- `app/src/main/java/com/hinnka/mycamera/ndi/` – sender and JNI declarations
+- `app/src/main/cpp/ndi_send_jni.cpp` – minimal send-only JNI bridge
+- `app/src/main/cpp/ndi-sdk/` – NDI headers (MIT); the proprietary
+  `libndi.so` runtime is not committed, see its README

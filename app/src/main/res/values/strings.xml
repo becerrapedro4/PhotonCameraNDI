@@ -1543,6 +1543,11 @@
     <string name="settings_video_nr_yuv_description">App processing does not support High quality noise reduction. Fast is used instead when High quality is selected.</string>
     <string name="settings_oppo_super_stabilization_yuv_disabled">Unavailable with App processing. Switch to System processing to use Ultra Steady.</string>
     <string name="frequent_filters">Frequent</string>
+    <string name="ndi_enabled">NDI Enabled</string>
+    <string name="ndi_disabled">NDI Disabled</string>
+    <string name="ndi_transmission_resolution">Transmission Resolution</string>
+    <string name="ndi_resolution_360p">360p (Low Bandwidth)</string>
+    <string name="ndi_resolution_540p">540p</string>
     <string name="camera_looks_more">More</string>
     <string name="camera_looks_collapse">Collapse</string>
 </resources>
