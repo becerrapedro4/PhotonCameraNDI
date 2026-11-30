@@ -264,6 +264,8 @@ fun CameraScreen(
     val focusMagnifierEnabled by preferenceValue { it.focusMagnifierEnabled }
     val eyeFocusEnabled by preferenceValue { it.eyeFocusEnabled }
     val keepScreenOn by preferenceValue { it.keepScreenOn }
+    val ndiSourceName by preferenceValue { it.ndiSourceName }
+    val ndiQuality by preferenceValue { it.ndiQuality }
     val lookSelection by viewModel.lutLookSelection.collectAsState()
     val currentLutId = lookSelection.lutId
     val presetLookSelected = lookSelection.presetRecipe != null
@@ -357,7 +359,6 @@ fun CameraScreen(
     var previewSurfaceView by remember { mutableStateOf<CameraGLSurfaceView?>(null) }
     // NDI: emisión del preview de la cámara a la red.
     var ndiEnabled by remember { mutableStateOf(false) }
-    var ndiResolutionIndex by remember { mutableStateOf(0) }
     var isCameraPrepared by remember { mutableStateOf(false) }
 
     LaunchedEffect(isCameraInitialized) {
@@ -374,8 +375,8 @@ fun CameraScreen(
         viewModel.openCamera(surfaceTexture)
     }
 
-    // 360p usa el borde largo de 640 px; 540p el de 960 px.
-    val ndiMaxLongEdge = if (ndiResolutionIndex == 0) 640 else 960
+    LaunchedEffect(ndiSourceName) { NdiSender.setSourceName(ndiSourceName) }
+    val ndiMaxLongEdge = NdiSender.maxLongEdge(ndiQuality)
     LaunchedEffect(ndiEnabled, ndiMaxLongEdge, previewSurfaceView) {
         val surfaceView = previewSurfaceView
         if (!ndiEnabled || surfaceView == null) {
@@ -1069,12 +1070,6 @@ fun CameraScreen(
                     activePanel = if (activePanel == ActivePanel.SETTINGS) ActivePanel.NONE else ActivePanel.SETTINGS
                 },
                 modifier = Modifier
-            )
-            NdiControlsRow(
-                ndiEnabled = ndiEnabled,
-                resolutionLabel = if (ndiResolutionIndex == 0) "360p" else "540p",
-                onToggle = { ndiEnabled = !ndiEnabled },
-                onResolutionClick = { ndiResolutionIndex = 1 - ndiResolutionIndex }
             )
             }
         }
@@ -1913,6 +1908,17 @@ fun CameraScreen(
                             .padding(top = viewfinderTopOverlayPadding + 52.dp)
                     }
                 )
+                // Pastilla NDI de la sección Pro, justo arriba del obturador.
+                if (state.isProfessionalMode || ndiEnabled) {
+                    NdiProPill(
+                        enabled = ndiEnabled,
+                        onToggle = { ndiEnabled = !ndiEnabled },
+                        onSettingsClick = { activePanel = ActivePanel.SETTINGS },
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 8.dp)
+                    )
+                }
             }
 
             // Keep dismissal below shooting controls, including the XPAN side bars for settings.
@@ -2031,6 +2037,15 @@ fun CameraScreen(
                 viewModel.realtimeStabilizationCoordinator.isCurrentCameraSupported,
             onPhotoPreviewStabilizationChange =
                 viewModel::setPhotoPreviewStabilizationEnabled,
+            ndiSourceName = ndiSourceName,
+            onNdiSourceNameChange = { name ->
+                preferencesRepository.updateAsync { this.ndiSourceName = name }
+            },
+            ndiQuality = ndiQuality,
+            onNdiQualityChange = { quality ->
+                preferencesRepository.updateAsync { this.ndiQuality = quality }
+            },
+            ndiEnabled = ndiEnabled,
             onRawDcpChange = { viewModel.setRawDcpId(it) },
             onRawDcpIdsByLensChange = { viewModel.setRawDcpIdsByLens(it) },
             onRawHncsFilmCurveModeChange = { viewModel.setRawHncsFilmCurveMode(it) },

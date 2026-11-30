@@ -129,6 +129,11 @@ fun CameraTopSheet(
     photoPreviewStabilizationEnabled: Boolean,
     photoPreviewStabilizationAvailable: Boolean,
     onPhotoPreviewStabilizationChange: (Boolean) -> Unit,
+    ndiSourceName: String,
+    onNdiSourceNameChange: (String) -> Unit,
+    ndiQuality: Int,
+    onNdiQualityChange: (Int) -> Unit,
+    ndiEnabled: Boolean,
     onRawDcpChange: (String?) -> Unit,
     onRawDcpIdsByLensChange: ((Map<String, String?>) -> Unit)? = null,
     onRawHncsFilmCurveModeChange: (HncsFilmCurveMode) -> Unit,
@@ -380,6 +385,15 @@ fun CameraTopSheet(
                         )
                     }
                 }
+
+                Spacer(Modifier.height(12.dp))
+                NdiSettingsSection(
+                    sourceName = ndiSourceName,
+                    onSourceNameChange = onNdiSourceNameChange,
+                    quality = ndiQuality,
+                    onQualityChange = onNdiQualityChange,
+                    live = ndiEnabled,
+                )
 
                 ContentManagementOptionsPanel(
                     visible = showContentManagementOptions,

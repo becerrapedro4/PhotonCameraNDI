@@ -168,6 +168,9 @@ class UserPreferences internal constructor(
     var shutterSoundEnabled by bool("shutter_sound_enabled", true)  // 快门声音
     var vibrationEnabled by bool("vibration_enabled", true)  // 拍摄震动
     var keepScreenOn by bool("keep_screen_on", false)  // 屏幕常亮
+    // NDI: nombre de la fuente y calidad de la transmisión.
+    var ndiSourceName by string("ndi_source_name", "PhotonCamera NDI")
+    var ndiQuality by int("ndi_quality", 0, normalize = { it.coerceIn(0, 2) })
     var volumeKeyAction by enum("volume_key_action", VolumeKeyAction.CAPTURE)  // 音量键操作
     var autoSaveAfterCapture by bool("auto_save_after_capture", true)  // 自动保存
     var retainCaptureSettings by bool("retain_capture_settings", false)  // 保留拍摄参数；关闭时须同时清除 customCaptureSettings
