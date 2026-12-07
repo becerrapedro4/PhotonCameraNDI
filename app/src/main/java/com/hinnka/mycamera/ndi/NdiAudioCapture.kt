@@ -73,7 +73,7 @@ object NdiAudioCapture {
             try {
                 record.startRecording()
                 while (running) {
-                    val read = record.read(frame, 0, frame.size)
+                    val read = record.read(frame, 0, frame.size, AudioRecord.READ_BLOCKING)
                     if (read > 0) {
                         val samples = read / channels
                         if (samples > 0) onAudio(frame, samples, channels)
