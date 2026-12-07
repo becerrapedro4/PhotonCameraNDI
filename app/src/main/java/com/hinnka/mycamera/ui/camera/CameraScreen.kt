@@ -126,6 +126,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
+import com.hinnka.mycamera.ndi.NdiAudioCapture
 import com.hinnka.mycamera.ndi.NdiSender
 import java.io.File
 import kotlin.math.*
@@ -266,6 +267,8 @@ fun CameraScreen(
     val keepScreenOn by preferenceValue { it.keepScreenOn }
     val ndiSourceName by preferenceValue { it.ndiSourceName }
     val ndiQuality by preferenceValue { it.ndiQuality }
+    val ndiAudioEnabled by preferenceValue { it.ndiAudioEnabled }
+    val ndiAudioInputId by preferenceValue { it.ndiAudioInputId }
     val lookSelection by viewModel.lutLookSelection.collectAsState()
     val currentLutId = lookSelection.lutId
     val presetLookSelected = lookSelection.presetRecipe != null
@@ -389,8 +392,21 @@ fun CameraScreen(
             delay(33L)
         }
     }
+    // Audio NDI: solo viaja mientras la emisión está encendida. Se reinicia la
+    // captura con cada cambio para que la entrada elegida se aplique en caliente.
+    LaunchedEffect(ndiEnabled, ndiAudioEnabled, ndiAudioInputId) {
+        NdiAudioCapture.stop()
+        if (ndiEnabled && ndiAudioEnabled) {
+            NdiAudioCapture.start(context, ndiAudioInputId) { pcm, samples, channels ->
+                NdiSender.sendAudio(pcm, samples, channels, NdiAudioCapture.SAMPLE_RATE)
+            }
+        }
+    }
     DisposableEffect(Unit) {
-        onDispose { NdiSender.stop() }
+        onDispose {
+            NdiAudioCapture.stop()
+            NdiSender.stop()
+        }
     }
 
     // UI State
@@ -2044,6 +2060,14 @@ fun CameraScreen(
             ndiQuality = ndiQuality,
             onNdiQualityChange = { quality ->
                 preferencesRepository.updateAsync { this.ndiQuality = quality }
+            },
+            ndiAudioEnabled = ndiAudioEnabled,
+            onNdiAudioEnabledChange = { enabled ->
+                preferencesRepository.updateAsync { this.ndiAudioEnabled = enabled }
+            },
+            ndiAudioInputId = ndiAudioInputId,
+            onNdiAudioInputChange = { id ->
+                preferencesRepository.updateAsync { this.ndiAudioInputId = id }
             },
             ndiEnabled = ndiEnabled,
             onRawDcpChange = { viewModel.setRawDcpId(it) },

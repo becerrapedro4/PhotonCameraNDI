@@ -67,6 +67,19 @@ object NdiSender {
         return NdiNative.nativeSend(handle, frameBuffer, frameWidth, frameHeight)
     }
 
+    /**
+     * Envía un bloque de audio PCM float intercalado a la fuente en emisión.
+     * Sin sesión activa el bloque se descarta: el audio solo viaja con el vídeo.
+     */
+    @Synchronized
+    fun sendAudio(pcm: FloatArray, samples: Int, channels: Int, sampleRate: Int): Boolean {
+        val current = handle
+        if (current == 0L) return false
+        if (samples <= 0 || channels <= 0 || sampleRate <= 0) return false
+        if (pcm.size < samples * channels) return false
+        return NdiNative.nativeSendAudio(current, pcm, samples, channels, sampleRate)
+    }
+
     @Synchronized
     fun stop() {
         releaseLocked()

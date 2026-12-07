@@ -133,6 +133,10 @@ fun CameraTopSheet(
     onNdiSourceNameChange: (String) -> Unit,
     ndiQuality: Int,
     onNdiQualityChange: (Int) -> Unit,
+    ndiAudioEnabled: Boolean,
+    onNdiAudioEnabledChange: (Boolean) -> Unit,
+    ndiAudioInputId: String,
+    onNdiAudioInputChange: (String) -> Unit,
     ndiEnabled: Boolean,
     onRawDcpChange: (String?) -> Unit,
     onRawDcpIdsByLensChange: ((Map<String, String?>) -> Unit)? = null,
@@ -392,6 +396,11 @@ fun CameraTopSheet(
                     onSourceNameChange = onNdiSourceNameChange,
                     quality = ndiQuality,
                     onQualityChange = onNdiQualityChange,
+                    audioEnabled = ndiAudioEnabled,
+                    onAudioEnabledChange = onNdiAudioEnabledChange,
+                    audioInputId = ndiAudioInputId,
+                    onAudioInputChange = onNdiAudioInputChange,
+                    audioInputOptions = videoAudioInputOptions,
                     live = ndiEnabled,
                 )
 
@@ -690,7 +699,7 @@ private fun QuickSettingDropdownOptions(
 }
 
 @Composable
-private fun selectedVideoAudioInputLabel(
+internal fun selectedVideoAudioInputLabel(
     selectedAudioInputId: String,
     options: List<VideoAudioInputOption>
 ): String {
@@ -702,7 +711,7 @@ private fun selectedVideoAudioInputLabel(
 }
 
 @Composable
-private fun videoAudioInputLabel(option: VideoAudioInputOption): String {
+internal fun videoAudioInputLabel(option: VideoAudioInputOption): String {
     val baseLabel = when (option.type) {
         AudioDeviceInfo.TYPE_BUILTIN_MIC -> stringResource(R.string.video_microphone_builtin)
         AudioDeviceInfo.TYPE_WIRED_HEADSET -> stringResource(R.string.video_microphone_wired)

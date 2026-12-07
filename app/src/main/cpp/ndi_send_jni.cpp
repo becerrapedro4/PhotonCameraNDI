@@ -1,5 +1,5 @@
 // Puente JNI mínimo para emitir el preview de PhotonCamera como fuente NDI.
-// Solo envío de video RGBA: no toca la captura ni el pipeline de la cámara.
+// Envía vídeo RGBA y audio PCM float intercalado de la entrada elegida.
 
 #include <jni.h>
 #include <android/log.h>
@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "Processing.NDI.Lib.h"
+#include "Processing.NDI.utilities.h"
 
 #define TAG "NdiSend"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
@@ -100,6 +101,34 @@ Java_com_hinnka_mycamera_ndi_NdiNative_nativeSend(
 
     NDIlib_send_send_video_async_v2(sender->instance, &frame);
     sender->buffer_index ^= 1;
+    return JNI_TRUE;
+}
+
+// El audio llega intercalado en PCM float y se envía con el timecode sintetizado
+// por NDI, así el receptor lo alinea con el vídeo que ya marca el reloj.
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_hinnka_mycamera_ndi_NdiNative_nativeSendAudio(
+        JNIEnv* env, jobject /*thiz*/, jlong handle, jfloatArray pcm,
+        jint samples, jint channels, jint sample_rate) {
+    auto* sender = reinterpret_cast<Sender*>(handle);
+    if (sender == nullptr || sender->instance == nullptr) return JNI_FALSE;
+    if (pcm == nullptr || samples <= 0 || channels <= 0 || sample_rate <= 0) return JNI_FALSE;
+
+    const jsize length = env->GetArrayLength(pcm);
+    const size_t expected = static_cast<size_t>(samples) * static_cast<size_t>(channels);
+    if (length < 0 || static_cast<size_t>(length) < expected) return JNI_FALSE;
+
+    std::vector<float> data(expected);
+    env->GetFloatArrayRegion(pcm, 0, static_cast<jsize>(expected), data.data());
+
+    NDIlib_audio_frame_interleaved_32f_t frame{};
+    frame.sample_rate = sample_rate;
+    frame.no_channels = channels;
+    frame.no_samples = samples;
+    frame.timecode = NDIlib_send_timecode_synthesize;
+    frame.p_data = data.data();
+
+    NDIlib_util_send_send_audio_interleaved_32f(sender->instance, &frame);
     return JNI_TRUE;
 }
 

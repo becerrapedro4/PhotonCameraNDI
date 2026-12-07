@@ -10,5 +10,13 @@ internal object NdiNative {
 
     external fun nativeSend(handle: Long, rgba: ByteArray, width: Int, height: Int): Boolean
 
+    external fun nativeSendAudio(
+        handle: Long,
+        pcm: FloatArray,
+        samples: Int,
+        channels: Int,
+        sampleRate: Int
+    ): Boolean
+
     external fun nativeStop(handle: Long)
 }

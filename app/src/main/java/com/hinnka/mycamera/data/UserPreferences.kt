@@ -171,6 +171,9 @@ class UserPreferences internal constructor(
     // NDI: nombre de la fuente y calidad de la transmisión.
     var ndiSourceName by string("ndi_source_name", "PhotonCamera NDI")
     var ndiQuality by int("ndi_quality", 0, normalize = { it.coerceIn(0, 2) })
+    // NDI: audio de la emisión (interruptor y entrada elegida).
+    var ndiAudioEnabled by bool("ndi_audio_enabled", true)
+    var ndiAudioInputId by string("ndi_audio_input_id", VIDEO_AUDIO_INPUT_AUTO)
     var volumeKeyAction by enum("volume_key_action", VolumeKeyAction.CAPTURE)  // 音量键操作
     var autoSaveAfterCapture by bool("auto_save_after_capture", true)  // 自动保存
     var retainCaptureSettings by bool("retain_capture_settings", false)  // 保留拍摄参数；关闭时须同时清除 customCaptureSettings
